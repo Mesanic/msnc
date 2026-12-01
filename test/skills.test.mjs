@@ -301,6 +301,26 @@ test('refine reads context-mode memory or the transcripts, proposes exactly one 
   assert.match(body, /`msnc:trim` → `\.claude\/msnc\/notes\/msnc\/trim\.md`/);
 });
 
+// Pstack-port ticket 02: a code mistake made twice becomes a check in the repo, proven on the past mistake; prose last.
+test('refine encodes a repeated code mistake as the highest check that works, shown failing on it, and logs the rule', () => {
+  const body = read('skills/refine/SKILL.md');
+  const encode = body.match(/^## \d\. Encode[\s\S]*?(?=^## )/m)?.[0] ?? '';
+  const ladder = encode.match(/^\d\. \*\*(\w+(?: \w+)?)\*\*/gm)?.map((l) => l.replace(/^\d\. \*\*|\*\*$/g, ''));
+  assert.deepEqual(ladder, ['Architecture', 'Type', 'Lint', 'Test', 'Recipe note']);
+  assert.match(body, /same kind of code mistake.*twice or more/);
+  assert.match(body, /error message names the replacement/);
+  assert.match(body, /fail only on added lines/);
+  assert.match(body, /show it failing on the past mistake/);
+  assert.ok(body.includes('`docs/agents/rules.md`'), 'rule → enforcer table');
+  assert.match(body, /still hold next month/, 'durability filter');
+  assert.match(body, /`repo` as the first argument/);
+  assert.match(body, /git log .*revert\|fixup!/);
+  assert.match(frontmatter('refine'), /^argument-hint: .*\brepo\b/m);
+  assert.match(body, /pstack.*Lauren Tan.*MIT/);
+  for (const f of ['skills/implement/SKILL.md', 'skills/verify/SKILL.md'])
+    assert.match(read(f), /^.*\*\*Prevention\*\*.*code mistake seen before .*highest guard that works.*recipe note last/m, f);
+});
+
 test('doctor explains the recipe-use lines', () => {
   const body = read('skills/doctor/SKILL.md');
   assert.match(body, /`Options:` MSNC's four options/);

@@ -1,7 +1,7 @@
 // Contract tests for ship.mjs: argv/stdin in, stdout and .ship/ files out. node --test
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync, spawn } from 'node:child_process';
@@ -495,6 +495,19 @@ test('driver: an installed CLI first, else a Playwright library that launches; a
   lib(local, 'return { close: async () => {} };');
   writeFileSync(join(bin, 'agent-browser'), '#!/bin/sh\n'); spawnSync('chmod', ['+x', join(bin, 'agent-browser')]);
   assert.match(run(d, ['driver'], '', env).stdout, /driver: agent-browser \(CLI on PATH\)/);
+});
+
+test('driver: the repo\'s own verify skill or control CLI comes before any browser driver, and the pick is logged once', () => {
+  const d = started();
+  for (const f of ['scripts/other.mjs', 'scripts/control-app.test.ts', '.claude/skills/verify-empty/README.md', '.claude/skills/run-app/SKILL.md']) { mkdirSync(join(d, dirname(f)), { recursive: true }); writeFileSync(join(d, f), ''); }
+  assert.doesNotMatch(run(d, ['driver']).stdout, /repo:/, 'a script, test file, skill dir or run skill that is no repo driver is skipped');
+  rmSync(join(d, 'docs'), { recursive: true, force: true }); rmSync(join(d, '.ship', 'decisions.jsonl'), { force: true });
+  for (const f of ['scripts/control-app.ts', '.claude/skills/verify-app/SKILL.md']) { mkdirSync(join(d, dirname(f)), { recursive: true }); writeFileSync(join(d, f), ''); }
+  const out = run(d, ['driver']);
+  assert.equal(out.status, 0, out.stdout);
+  assert.match(out.stdout, /driver: repo:\.claude\/skills\/verify-app\/SKILL\.md, scripts\/control-app\.ts .*S app start/);
+  run(d, ['driver']);
+  assert.equal(readFileSync(join(d, 'docs', 'decisions.md'), 'utf8').match(/build\.driver: repo:\.claude\/skills\/verify-app\/SKILL\.md, scripts\/control-app\.ts/g).length, 1);
 });
 
 test('review pass: says which later edits keep it, and done holds it to that', () => {
