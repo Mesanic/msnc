@@ -4,7 +4,9 @@ A product works when a person can use it. Prove that, at a low cost.
 
 ## Pick the driver
 
-Run `S driver` first. It finds the cheapest installed driver, logs it as `build.driver`, and tells where axe-core is. If it finds none, go down the table. Log your choice with `S decide build.driver …`.
+Run `S driver` first. It finds the best driver, logs it as `build.driver`, and tells where axe-core is. If it finds none, go down the table. Log your choice with `S decide build.driver …`.
+
+The repo's own driver comes first on every surface: a skill at `.claude/skills/verify-*/SKILL.md` or a CLI at `scripts/control-*`. Use its recipe to drive the app and collect evidence. Start and stop the app only with `S app start` and `S app stop`.
 
 | Surface | Driver, in order of preference |
 |---|---|

@@ -308,18 +308,22 @@ function check(r) {
   console.log(`check: ${done.map((n) => `${n} ✓`).join(' ')} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 }
 
-// The cheapest browser driver already installed (exercise.md rows 1–2): a CLI on PATH, else a Playwright library
+// The repo's own driver first (exercise.md): a verify-* skill or a scripts/control-* CLI knows how this app is driven.
+// Else the cheapest browser driver already installed (rows 1–2): a CLI on PATH, else a Playwright library
 // (repo, .ship/tools, global npm root) proven by launching Chromium. One call instead of several turns of searching.
+const ls = (d) => { try { return readdirSync(d).sort(); } catch { return []; } };
 function driver(r) {
+  const own = [...ls(join(r, '.claude', 'skills')).filter((s) => s.startsWith('verify-') && existsSync(join(r, '.claude', 'skills', s, 'SKILL.md'))).map((s) => `.claude/skills/${s}/SKILL.md`),
+    ...ls(join(r, 'scripts')).filter((f) => /^control-[\w-]+\.(mjs|js|ts)$/.test(f)).map((f) => `scripts/${f}`)];
   const dirs = [join(r, 'node_modules'), P(r, 'tools', 'node_modules'), sh('npm root -g', r, 15000).stdout?.trim()].filter(Boolean);
   const found = (m) => dirs.map((d) => join(d, m)).filter((p) => existsSync(p));
-  const cli = ['playwright-cli', 'agent-browser'].find((b) => (WIN ? spawnSync('where', [b], { windowsHide: true }) : sh(`command -v ${b}`, r, 5000)).status === 0);
-  const libs = cli ? [] : found('playwright');
+  const cli = own.length ? null : ['playwright-cli', 'agent-browser'].find((b) => (WIN ? spawnSync('where', [b], { windowsHide: true }) : sh(`command -v ${b}`, r, 5000)).status === 0);
+  const libs = own.length || cli ? [] : found('playwright');
   const lib = libs.find((l) => spawnSync(process.execPath, ['-e', 'require(process.argv[1]).chromium.launch().then((b) => b.close()).then(() => console.log("launched"))', l], { encoding: 'utf8', timeout: 30000, windowsHide: true }).stdout?.split(/\r?\n/).includes('launched'));
-  const pick = cli ? `${cli} (CLI on PATH)` : lib ? `Playwright library ${lib}` : null;
+  const pick = own.length ? `repo:${own.join(', ')}` : cli ? `${cli} (CLI on PATH)` : lib ? `Playwright library ${lib}` : null;
   const axe = found(join('axe-core', 'axe.min.js'))[0];
-  if (pick && !read(P(r, 'decisions.jsonl')).includes(JSON.stringify(pick))) decide(r, ['build.driver', pick, 'cheapest browser driver already installed (S driver)', 'the next row of the exercise.md driver table']);
-  console.log(`${pick ? `driver: ${pick}` : `driver: no installed browser driver works${libs.length ? ` (${libs.join(', ')} can't launch Chromium)` : ''}. Next: npx -y @playwright/cli, then exercise.md row 4`}`
+  if (pick && !read(P(r, 'decisions.jsonl')).includes(JSON.stringify(pick))) decide(r, ['build.driver', pick, own.length ? "the repo's own driver (S driver)" : 'cheapest browser driver already installed (S driver)', 'the next row of the exercise.md driver table']);
+  console.log(`${own.length ? `driver: ${pick} · drive with it, but start and stop the app only with S app start / S app stop` : pick ? `driver: ${pick}` : `driver: no installed browser driver works${libs.length ? ` (${libs.join(', ')} can't launch Chromium)` : ''}. Next: npx -y @playwright/cli, then exercise.md row 4`}`
     + ` · axe: ${axe ?? 'not installed · npm i --prefix .ship/tools axe-core'}`);
   if (!pick) process.exitCode = 1;
 }
