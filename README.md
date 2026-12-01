@@ -239,7 +239,7 @@ Tuner routes to its `ctx_*` tools only when they exist, and never in plan mode (
 
 ## Status
 
-v0.1.5: `/msnc:ship`'s grill is answered by a blind `msnc:respondent`. v0.1.4 added `/msnc:ship`. Unit tests: `npm test` and `node --test skills/ship/scripts/ship.test.mjs`; syntax check: `npm run check`. All 16 behavior evals in `evals/` have run: 12 on native Windows, and the 4 that need a shell under WSL2. After the fix reruns of 2026-09-23 and 2026-09-24, every case passed its latest run. `indexed-repo-runs-impact-before-edit` is flaky: twice it scored 2/3 on the first run and 3/3 on the rerun. [evals/RESULTS.md](evals/RESULTS.md) has each failure and fix. The Scope gate's Bash filter is confirmed for `sed` but not yet probed for `cp` or `rm`, and options saved in `/config` haven't been checked in a live session.
+v0.1.6: `S driver` picks the repo's own driver first, and `/msnc:refine` turns a code mistake made twice into a repo check. v0.1.5: `/msnc:ship`'s grill is answered by a blind `msnc:respondent`. v0.1.4 added `/msnc:ship`. Unit tests: `npm test` and `node --test skills/ship/scripts/ship.test.mjs`; syntax check: `npm run check`. All 16 behavior evals in `evals/` have run: 12 on native Windows, and the 4 that need a shell under WSL2. After the fix reruns of 2026-09-23 and 2026-09-24, every case passed its latest run. `indexed-repo-runs-impact-before-edit` is flaky: twice it scored 2/3 on the first run and 3/3 on the rerun. [evals/RESULTS.md](evals/RESULTS.md) has each failure and fix. The Scope gate's Bash filter is confirmed for `sed` but not yet probed for `cp` or `rm`, and options saved in `/config` haven't been checked in a live session.
 
 ## Built on
 
