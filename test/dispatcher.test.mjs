@@ -66,11 +66,11 @@ const subContext = (r) => {
   return o.hookSpecificOutput.additionalContext;
 };
 
-test('subagent start injects the same set as hookSpecificOutput JSON', () => {
+// Clear's terse shape is for the person; a subagent's report is read by its caller and needs full context.
+test('subagent start injects Tuner and Trim as hookSpecificOutput JSON, never Clear', () => {
   const ctx = subContext(run(sub(), { env: { CLAUDE_PLUGIN_OPTION_TRIM_DEFAULT: 'lite' } }));
   assert.match(ctx, /^TUNER-TEXT\n\n/);
-  assert.match(ctx, /CLEAR-TEXT/);
-  assert.match(ctx, /requested report/, 'subagents learn their final report is a requested report');
+  assert.doesNotMatch(ctx, /CLEAR-TEXT/);
   assert.match(ctx, /TRIM-LITE$/);
 });
 
@@ -78,7 +78,7 @@ test('subagent start injects the same set as hookSpecificOutput JSON', () => {
 // own ticket, or writing docs/decisions.md that /msnc:implement also appends, conflicts with its brief.
 const SUB_NOTE = "You're a subagent: skip the Tuner's size line and don't write docs/decisions.md; report sizes and decisions to your caller.";
 test('subagent start tells the subagent to skip sizing and the decisions log, Clear or not', () => {
-  assert.ok(subContext(run(sub())).startsWith(`TUNER-TEXT\n\n${SUB_NOTE}\n\n`));
+  assert.equal(subContext(run(sub())), `TUNER-TEXT\n\n${SUB_NOTE}`);
   assert.equal(subContext(run(sub(), { env: { CLAUDE_PLUGIN_OPTION_CLEAR: 'false' } })), `TUNER-TEXT\n\n${SUB_NOTE}`);
   assert.doesNotMatch(run(start()).out, /subagent/, 'the main session keeps the full Tuner');
 });
