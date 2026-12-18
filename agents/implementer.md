@@ -1,5 +1,6 @@
 ---
 name: implementer
+model: claude-sonnet-5-5
 description: Implements one ticket test-first and reports what changed; never commits. /msnc:implement runs one per ticket.
 skills:
   - msnc:trim
