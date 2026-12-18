@@ -1,5 +1,6 @@
 ---
 name: explorer
+model: claude-haiku-5-5
 description: Read-only search agent for broad sweeps across many files, directories or naming conventions, when only the conclusion is needed. Safe in plan mode.
 disallowedTools: Write, Edit, MultiEdit, NotebookEdit, Agent, EnterWorktree
 ---

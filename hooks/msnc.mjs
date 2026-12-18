@@ -39,18 +39,18 @@ function ctxEnabled(cwd) {
   return Object.entries(plugins).some(([k, v]) => k.startsWith('context-mode@') && v === true);
 }
 
-// Tuner always (subagents: minus sizing and the decisions log, which their caller owns); Clear unless
-// opted out or in normal mode; Trim at its level. Per-level Trim text is ticket 04's
+// Tuner always (subagents: minus sizing and the decisions log, which their caller owns); Clear for the main
+// session unless opted out or in normal mode, never for subagents, whose reports are read by their
+// caller and need full context; Trim at its level. Per-level Trim text is ticket 04's
 // skills/trim/levels/<level>.md; a missing file injects nothing.
 function context(sid, subagent, cwd) {
   const s = sid ? readState(sid) : {};
-  const clear = !['false', '0'].includes(opt('CLEAR')) && !s.normal;
+  const clear = !subagent && !['false', '0'].includes(opt('CLEAR')) && !s.normal;
   const level = trimLevel(s);
   return [
     text('context/tuner.md'),
     ctxEnabled(cwd) && 'context-mode is on: before the first filter, file-analysis or URL step (outside plan mode), load the `ctx_*` tools with ToolSearch; it waits for a server still connecting. Only if none come back, use Read/Grep.',
     subagent && "You're a subagent: skip the Tuner's size line and don't write docs/decisions.md; report sizes and decisions to your caller.",
-    clear && subagent && 'Your final report counts as a requested report: keep it complete, in the Clear shape below.',
     clear && text('context/clear.md'),
     level !== 'off' && text(`skills/trim/levels/${level}.md`),
   ].filter(Boolean).join('\n\n');

@@ -34,13 +34,15 @@ test('explorer puts Scope reads before grep and whole files, ctx_* outside plan 
   assert.match(body, /In plan mode .*→ Read, Grep and Glob only/);
 });
 
-// Spec "Models": each user's CLAUDE_CODE_SUBAGENT_MODEL default and session effort apply.
-test('each agent is named after its file and sets neither model nor effort', () => {
+// Spec "Models": cheaper models do the verbose reading and the ticket edits; the planner inherits the
+// session model. Session effort applies to all three.
+test('each agent is named after its file, explorer and implementer pin a cheaper model, none sets effort', () => {
+  const models = { explorer: 'claude-haiku-5-5', planner: undefined, implementer: 'claude-sonnet-5-5' };
   for (const name of ['explorer', 'planner', 'implementer']) {
     const { field } = agent(name);
     assert.equal(field('name'), name);
     assert.ok(field('description'), `${name}: description`);
-    assert.equal(field('model'), undefined, `${name}: model`);
+    assert.equal(field('model'), models[name], `${name}: model`);
     assert.equal(field('effort'), undefined, `${name}: effort`);
   }
 });
